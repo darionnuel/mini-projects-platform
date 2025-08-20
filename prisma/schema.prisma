@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+  //output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  FREELANCER
+  ADMIN
+  }
+
+enum ProjectStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  }
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  password String
+  fullName String
+  role Role
+  projects Project[] @relation("ClientProjects")
+  applications Application[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id String @id @default(cuid())
+  clientId Int
+  client User @relation("ClientProjects", fields: [clientId], references: [id])
+  title String
+  description String
+  budgetMin Int
+  budgetMax Int
+  status ProjectStatus @default(DRAFT)
+  applications Application[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Application {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id])
+  freelancerId Int
+  freelancer User @relation(fields: [freelancerId], references: [id])
+  coverLetter String
+  bidAmount Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, freelancerId])
+}
